@@ -70,7 +70,7 @@ export function desktopBuildRecordFilename(target: DesktopAutoUpdateTarget): str
  * Return the electron-builder channel metadata filename for an application version.
  * @param version - Desktop semantic version.
  * @param platform - Target platform.
- * @param channel - Selected channel; omitted means nightly.
+ * @param channel - Selected channel; omitted means stable.
  * @param arch - Target architecture; Linux ARM64 uses its own metadata suffix.
  * @returns Channel metadata filename emitted for the target.
  */
@@ -110,7 +110,7 @@ export function resolveDesktopUploadConfig(
 ): DesktopUploadConfig
 
 /**
- * Resolve the packaged update channel, defaulting omitted local settings to nightly.
+ * Resolve the packaged update channel, defaulting omitted local settings to stable.
  * @param env Packaging settings.
  * @returns Validated channel.
  */
