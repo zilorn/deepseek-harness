@@ -537,6 +537,16 @@ afterEach(async () => {
 })
 
 describe('desktop main startup', () => {
+  it('starts the packaged Linux Host with Electron Node mode and the archived dsh directory', async () => {
+    vi.stubGlobal('process', { ...process, platform: 'linux' })
+    harness.app.isPackaged = true
+    await readyForUpdate()
+    expect(harness.hosts[0]).toMatchObject({
+      node: process.execPath,
+      runtime: join('desktop-test-app', 'dsh'),
+    })
+  })
+
   it.each([true, false])('selects the package manager before Host startup (packaged=%s)', async (packaged) => {
     harness.app.isPackaged = packaged
     await readyForUpdate()
@@ -3142,21 +3152,6 @@ describe('desktop main startup', () => {
     expect(signal?.aborted).toBe(false)
     harness.app.emit('will-quit')
     expect(signal?.aborted).toBe(true)
-  })
-
-  it('starts the packaged Linux Host with bundled Node and ordinary application files', async () => {
-    vi.stubGlobal('process', { ...process, platform: 'linux', arch: 'x64' })
-    await import('../src/main.ts')
-    await harness.preparing.promise
-    harness.prepared.resolve()
-    await harness.hostStarted.promise
-    expect(harness.hosts[0]).toMatchObject({
-      node: join('desktop-test-resources', 'runtime', 'primary-runtime', 'dependencies', 'node', 'bin', 'node'),
-      runtime: join(harness.app.getAppPath(), 'dsh'),
-      primaryRuntime: join('desktop-test-resources', 'runtime', 'primary-runtime'),
-    })
-    harness.hosts[0]!.ready.resolve()
-    await harness.navigated.promise
   })
 
   it('prepares recovery offscreen and starts one Host before choosing the first visible window', async () => {

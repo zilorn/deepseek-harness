@@ -106,18 +106,13 @@ describe('desktop auto-update environment', () => {
     }, 'darwin', 'arm64')).toThrow(/HTTPS origin/u)
   })
 
-  it.each(['x64', 'arm64'])('selects the Linux %s update feed', (arch) => {
-    expect(resolveDesktopAutoUpdateTarget('linux', arch)).toBe(`linux-${arch}`)
-    expect(desktopUpdateMetadataFilename('1.2.3', 'linux', 'nightly', arch)).toBe(`nightly-linux${arch === 'x64' ? '' : '-arm64'}.yml`)
-    expect(desktopUpdateMetadataFilename('1.2.3', 'linux', 'stable', arch)).toBe(`stable-linux${arch === 'x64' ? '' : '-arm64'}.yml`)
-  })
-
   it('rejects unknown deployments and targets', () => {
     expect(() => resolveDesktopAutoUpdateEnvironment({
       DSH_DESKTOP_AUTO_UPDATE_ENV: 'staging',
     })).toThrow(/test.*production/u)
-    expect(() => resolveDesktopAutoUpdateTarget('linux', 'riscv64')).toThrow(/unsupported target/u)
-    expect(() => desktopBuildRecordFilename('linux-riscv64' as 'mac-arm64')).toThrow(/unsupported target/u)
+    expect(resolveDesktopAutoUpdateTarget('linux', 'x64')).toBe('linux-x64')
+    expect(() => resolveDesktopUploadConfig({ DSH_DESKTOP_AUTO_UPDATE_ENV: 'production' }, 'linux', 'x64')).toThrow(/unsupported target/u)
+    expect(desktopBuildRecordFilename('linux-x64')).toBe('linux-x64-release.json')
   })
 
   it('uses stable metadata by default and nightly metadata when explicitly selected', () => {
@@ -134,7 +129,9 @@ describe('desktop auto-update environment', () => {
       binaryKeyPrefix: 'dsh-desk/bin/win-x64',
     })
     expect(() => desktopUpdateMetadataFilename('not-semver', 'darwin')).toThrow(/invalid Desktop version/u)
-    expect(() => desktopUpdateMetadataFilename('1.2.3', 'freebsd')).toThrow(/unsupported metadata platform/u)
+    for (const channel of ['develop', 'nightly', 'stable'] as const) {
+      expect(desktopUpdateMetadataFilename('1.2.3', 'linux', channel)).toBe(`${channel}-linux.yml`)
+    }
   })
 })
 

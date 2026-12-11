@@ -154,13 +154,13 @@ export class DesktopMandatoryUpdatePolicy {
     private readonly random: () => number = Math.random,
   ) {
     if (valid(this.client().version) === null || valid(identity.bundledDshVersion) === null
-      || (identity.platform === 'win32' && identity.arch !== 'x64')) throw new Error('desktop policy: invalid installed client identity')
+      || (identity.platform !== 'darwin' && identity.arch !== 'x64')) throw new Error('desktop policy: invalid installed client identity')
   }
 
   /** Platform headers for one check; the calling UI's language and UTC offset are read now. */
   private requestHeaders(channel: DesktopPolicyIdentity['channel']): Record<string, string> {
     return {
-      ...platformClientHeaders(this.identity.platform === 'linux' ? null : this.identity.platform, this.client()),
+      ...platformClientHeaders(this.identity.platform, this.client()),
       'x-client-arch': this.identity.arch, 'x-client-update-channel': channel,
       'x-client-bundled-dsh-version': this.identity.bundledDshVersion,
     }
